@@ -1,0 +1,9 @@
+{
+  "description": "Manually booked or blocked dates (YYYY-MM-DD). Automatically merged with paid Stripe bookings by /api/booked-dates.",
+  "bookedDates": [
+    "2026-12-05",
+    "2026-12-12",
+    "2026-12-19",
+    "2026-12-26"
+  ]
+}

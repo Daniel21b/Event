@@ -1,10 +1,9 @@
 /**
- * Elegant Seating - Premium Chair Rentals
+ * Yalem Event Rentals
  * Main JavaScript File
  */
 
 document.addEventListener('DOMContentLoaded', function() {
-    // Initialize all components
     initNavigation();
     initGallery();
     initFAQ();
@@ -19,46 +18,54 @@ function initNavigation() {
     const menuToggle = document.querySelector('.menu-toggle');
     const navLinks = document.querySelector('.nav-links');
     const header = document.querySelector('header');
-    
-    // Toggle mobile menu
-    if (menuToggle) {
+
+    if (menuToggle && navLinks) {
         menuToggle.addEventListener('click', function() {
-            navLinks.classList.toggle('active');
-            menuToggle.classList.toggle('active');
+            const isOpen = navLinks.classList.toggle('active');
+            menuToggle.classList.toggle('active', isOpen);
+            menuToggle.setAttribute('aria-expanded', String(isOpen));
         });
     }
-    
-    // Smooth scroll for navigation links
+
     document.querySelectorAll('a[href^="#"]').forEach(anchor => {
         anchor.addEventListener('click', function(e) {
-            e.preventDefault();
-            
-            // Close mobile menu if open
-            if (navLinks.classList.contains('active')) {
-                navLinks.classList.remove('active');
-                menuToggle.classList.remove('active');
-            }
-            
             const targetId = this.getAttribute('href');
+            if (!targetId || targetId === '#') return;
             const targetElement = document.querySelector(targetId);
-            
+
             if (targetElement) {
+                e.preventDefault();
+                if (navLinks && navLinks.classList.contains('active')) {
+                    navLinks.classList.remove('active');
+                    if (menuToggle) {
+                        menuToggle.classList.remove('active');
+                        menuToggle.setAttribute('aria-expanded', 'false');
+                    }
+                }
                 window.scrollTo({
-                    top: targetElement.offsetTop - 80, // Adjust for header height
+                    top: targetElement.offsetTop - 76,
                     behavior: 'smooth'
                 });
             }
         });
     });
-    
-    // Sticky header on scroll
-    window.addEventListener('scroll', function() {
-        if (window.scrollY > 100) {
-            header.classList.add('scrolled');
-        } else {
-            header.classList.remove('scrolled');
-        }
-    });
+
+    if (header) {
+        window.addEventListener('scroll', function() {
+            header.classList.toggle('scrolled', window.scrollY > 40);
+        });
+    }
+}
+
+/**
+ * Helper to derive a clean unit suffix for display
+ */
+function getProductUnitLabel(product) {
+    if (product.category === 'chairs') return '/ chair';
+    if (product.category === 'tables') return '/ table';
+    if (product.category === 'tents') return '/ 24hr';
+    if (product.category === 'backdrops') return '/ set';
+    return '';
 }
 
 /**
@@ -67,35 +74,44 @@ function initNavigation() {
 function renderProductCatalog() {
     const galleryGrid = document.getElementById('product-gallery-grid');
     if (!galleryGrid) return;
-    
+
     if (typeof PRODUCTS === 'undefined') {
-        console.error("PRODUCTS is not defined. Ensure products.js is loaded.");
+        console.error('PRODUCTS is not defined. Ensure products.js is loaded.');
         return;
     }
 
     let html = '';
     Object.values(PRODUCTS).forEach(product => {
         const minQty = product.minimumQuantity || 1;
+        const unitLabel = getProductUnitLabel(product);
         html += `
-            <div class="gallery-item product-card" data-category="${product.category}">
-                <img src="${product.image}" alt="${product.name}">
-                <div class="gallery-item-overlay">
-                    <h3>${product.name}</h3>
-                    <p class="product-price">$${(product.unitAmount / 100).toFixed(2)}</p>
-                    ${minQty > 1 ? `<p class="product-minimum">Minimum rental: ${minQty}</p>` : ''}
-                    <div class="product-qty-control">
-                        <button type="button" class="product-qty-btn product-qty-minus" data-id="${product.id}" aria-label="Decrease ${product.name} quantity">−</button>
-                        <input type="number" class="product-qty-input" data-id="${product.id}" value="${minQty}" min="${minQty}" step="1" aria-label="${product.name} quantity">
-                        <button type="button" class="product-qty-btn product-qty-plus" data-id="${product.id}" aria-label="Increase ${product.name} quantity">+</button>
-                    </div>
-                    <button type="button" class="btn btn-primary btn-add-to-cart" data-id="${product.id}">
-                        Add to Cart
+            <article class="gallery-item product-card" data-category="${product.category}">
+                <div class="product-card-media">
+                    <img src="${product.image}" alt="${product.name}" loading="lazy">
+                    ${minQty > 1 ? `<span class="product-min-badge">Min. ${minQty}</span>` : ''}
+                    <button type="button" class="product-zoom-btn" aria-label="View larger photo of ${product.name}">
+                        <i class="fas fa-expand-alt"></i>
                     </button>
                 </div>
-            </div>
+                <div class="product-card-body">
+                    <span class="product-card-category">${product.category}</span>
+                    <h3>${product.name}</h3>
+                    <p class="product-price">$${(product.unitAmount / 100).toFixed(2)} <span class="product-price-unit">${unitLabel}</span></p>
+                    <div class="product-card-actions">
+                        <div class="product-qty-control">
+                            <button type="button" class="product-qty-btn product-qty-minus" data-id="${product.id}" aria-label="Decrease ${product.name} quantity">−</button>
+                            <input type="number" class="product-qty-input" data-id="${product.id}" value="${minQty}" min="${minQty}" step="1" aria-label="${product.name} quantity">
+                            <button type="button" class="product-qty-btn product-qty-plus" data-id="${product.id}" aria-label="Increase ${product.name} quantity">+</button>
+                        </div>
+                        <button type="button" class="btn btn-primary btn-add-to-cart" data-id="${product.id}">
+                            <i class="fas fa-shopping-bag"></i> Add
+                        </button>
+                    </div>
+                </div>
+            </article>
         `;
     });
-    
+
     galleryGrid.innerHTML = html;
 
     const qtyControls = galleryGrid.querySelectorAll('.product-qty-control');
@@ -122,7 +138,7 @@ function renderProductCatalog() {
             e.stopPropagation();
         });
 
-        input.addEventListener('input', function() {
+        input.addEventListener('blur', function() {
             const productId = input.getAttribute('data-id');
             const minQty = PRODUCTS[productId] && PRODUCTS[productId].minimumQuantity ? PRODUCTS[productId].minimumQuantity : 1;
             const currentQty = parseInt(input.value, 10);
@@ -130,131 +146,144 @@ function renderProductCatalog() {
         });
     });
 
-    // Attach Add to Cart event listeners
     const addBtns = galleryGrid.querySelectorAll('.btn-add-to-cart');
     addBtns.forEach(btn => {
         btn.addEventListener('click', function(e) {
-            e.stopPropagation(); // prevent lightbox if we implement it
+            e.stopPropagation();
             const productId = this.getAttribute('data-id');
             const qtyInput = galleryGrid.querySelector(`.product-qty-input[data-id="${productId}"]`);
             const minQty = PRODUCTS[productId] && PRODUCTS[productId].minimumQuantity ? PRODUCTS[productId].minimumQuantity : 1;
             const qty = qtyInput ? Math.max(minQty, parseInt(qtyInput.value, 10) || minQty) : minQty;
+            if (qtyInput) qtyInput.value = qty;
+
             if (typeof Cart !== 'undefined') {
                 Cart.add(productId, qty);
                 if (typeof updateCartBadge === 'function') updateCartBadge();
-                if (typeof showCartToast === 'function') showCartToast(qty + " × " + PRODUCTS[productId].name + " added to cart");
+                if (typeof showCartToast === 'function') showCartToast(qty + ' × ' + PRODUCTS[productId].name + ' added');
+
+                const originalHtml = this.innerHTML;
+                this.classList.add('added');
+                this.innerHTML = '<i class="fas fa-check"></i> Added';
+                setTimeout(() => {
+                    this.classList.remove('added');
+                    this.innerHTML = originalHtml;
+                }, 1100);
             }
         });
     });
 }
 
 /**
- * Gallery functionality
+ * Gallery filtering & lightbox functionality
  */
 function initGallery() {
     renderProductCatalog();
 
-    // Gallery filtering
     const galleryItems = document.querySelectorAll('#product-gallery-grid .gallery-item');
     const filterButtons = document.querySelectorAll('.filter-btn');
-    
+
     filterButtons.forEach(button => {
         button.addEventListener('click', () => {
-            // Remove active class from all buttons
             filterButtons.forEach(btn => btn.classList.remove('active'));
-            // Add active class to clicked button
             button.classList.add('active');
-            
+
             const filterValue = button.getAttribute('data-filter');
-            
+
             galleryItems.forEach(item => {
                 if (filterValue === 'all') {
-                    item.style.display = 'block';
+                    item.style.display = 'flex';
                 } else {
                     const itemCategory = item.getAttribute('data-category');
-                    item.style.display = (itemCategory === filterValue) ? 'block' : 'none';
+                    item.style.display = (itemCategory === filterValue) ? 'flex' : 'none';
                 }
             });
         });
     });
-    
-    // Lightbox functionality for gallery
+
     const galleryLightbox = document.getElementById('gallery-lightbox');
     const lightboxImage = document.getElementById('lightbox-image');
     const lightboxCaption = document.querySelector('.lightbox-caption');
     const closeLightbox = document.querySelector('.close-lightbox');
     const lightboxPrev = document.querySelector('.lightbox-prev');
     const lightboxNext = document.querySelector('.lightbox-next');
-    
+
     if (!galleryLightbox) return;
 
     let currentImageIndex = 0;
     const visibleGalleryItems = () => Array.from(galleryItems).filter(item => item.style.display !== 'none');
-    
-    // Open lightbox when clicking on gallery item (excluding the add to cart button)
-    galleryItems.forEach(item => {
-        item.addEventListener('click', function(e) {
-            if (e.target.closest('.btn-add-to-cart')) return;
 
-            const img = this.querySelector('img');
-            const title = this.querySelector('h3').textContent;
-            
-            lightboxImage.src = img.src;
-            lightboxCaption.innerHTML = `<h3>${title}</h3>`;
-            galleryLightbox.classList.add('active');
-            
-            // Set current image index
-            const visibleItems = visibleGalleryItems();
-            currentImageIndex = visibleItems.indexOf(this);
-            
-            // Update navigation visibility
-            updateNavigation();
-        });
+    function openLightboxForItem(item) {
+        const img = item.querySelector('img');
+        const title = item.querySelector('h3').textContent;
+
+        lightboxImage.src = img.src;
+        lightboxImage.alt = title;
+        lightboxCaption.innerHTML = `<h3>${title}</h3>`;
+        galleryLightbox.classList.add('active');
+
+        const visibleItems = visibleGalleryItems();
+        currentImageIndex = visibleItems.indexOf(item);
+        updateNavigation();
+    }
+
+    galleryItems.forEach(item => {
+        const media = item.querySelector('.product-card-media');
+        if (media) {
+            media.addEventListener('click', function() {
+                openLightboxForItem(item);
+            });
+        }
     });
-    
-    // Close lightbox
-    closeLightbox.addEventListener('click', function() {
+
+    function closeLightboxModal() {
         galleryLightbox.classList.remove('active');
+    }
+
+    if (closeLightbox) {
+        closeLightbox.addEventListener('click', closeLightboxModal);
+    }
+
+    galleryLightbox.addEventListener('click', function(e) {
+        if (e.target === galleryLightbox) closeLightboxModal();
     });
-    
-    // Navigate to previous image
-    lightboxPrev.addEventListener('click', function() {
+
+    function showPrev() {
         const visibleItems = visibleGalleryItems();
         if (visibleItems.length === 0) return;
         currentImageIndex = (currentImageIndex - 1 + visibleItems.length) % visibleItems.length;
         updateLightboxContent(visibleItems[currentImageIndex]);
-        updateNavigation();
-    });
-    
-    // Navigate to next image
-    lightboxNext.addEventListener('click', function() {
+    }
+
+    function showNext() {
         const visibleItems = visibleGalleryItems();
         if (visibleItems.length === 0) return;
         currentImageIndex = (currentImageIndex + 1) % visibleItems.length;
         updateLightboxContent(visibleItems[currentImageIndex]);
-        updateNavigation();
+    }
+
+    if (lightboxPrev) lightboxPrev.addEventListener('click', showPrev);
+    if (lightboxNext) lightboxNext.addEventListener('click', showNext);
+
+    document.addEventListener('keydown', function(e) {
+        if (!galleryLightbox.classList.contains('active')) return;
+        if (e.key === 'Escape') closeLightboxModal();
+        if (e.key === 'ArrowLeft') showPrev();
+        if (e.key === 'ArrowRight') showNext();
     });
-    
-    // Update lightbox content
+
     function updateLightboxContent(item) {
         const img = item.querySelector('img');
         const title = item.querySelector('h3').textContent;
-        
         lightboxImage.src = img.src;
+        lightboxImage.alt = title;
         lightboxCaption.innerHTML = `<h3>${title}</h3>`;
     }
-    
-    // Update navigation visibility
+
     function updateNavigation() {
         const visibleItems = visibleGalleryItems();
-        
-        if (visibleItems.length <= 1) {
-            lightboxPrev.style.display = 'none';
-            lightboxNext.style.display = 'none';
-        } else {
-            lightboxPrev.style.display = 'flex';
-            lightboxNext.style.display = 'flex';
-        }
+        const display = visibleItems.length <= 1 ? 'none' : 'flex';
+        if (lightboxPrev) lightboxPrev.style.display = display;
+        if (lightboxNext) lightboxNext.style.display = display;
     }
 }
 
@@ -263,21 +292,16 @@ function initGallery() {
  */
 function initFAQ() {
     const faqItems = document.querySelectorAll('.faq-item');
-    
+
     faqItems.forEach(item => {
         const question = item.querySelector('.faq-question');
         const answer = item.querySelector('.faq-answer');
-        
+        if (!question || !answer) return;
+
         question.addEventListener('click', function() {
-            // Toggle active class on the item
-            item.classList.toggle('active');
-            
-            // Toggle visibility of the answer
-            if (item.classList.contains('active')) {
-                answer.style.maxHeight = answer.scrollHeight + 'px';
-            } else {
-                answer.style.maxHeight = 0;
-            }
+            const isActive = item.classList.toggle('active');
+            question.setAttribute('aria-expanded', String(isActive));
+            answer.style.maxHeight = isActive ? answer.scrollHeight + 'px' : '0px';
         });
     });
 }
@@ -287,67 +311,77 @@ function initFAQ() {
  */
 function initBookingForm() {
     const bookingForm = document.getElementById('booking-form');
-    const nextButtons = document.querySelectorAll('.next-step');
-    const prevButtons = document.querySelectorAll('.prev-step');
-    const formSteps = document.querySelectorAll('.form-step');
+    if (!bookingForm) return;
+
+    const nextButtons = bookingForm.querySelectorAll('.next-step');
+    const prevButtons = bookingForm.querySelectorAll('.prev-step');
+    const formSteps = bookingForm.querySelectorAll('.form-step');
+    const stepIndicators = document.querySelectorAll('.booking-step-indicator');
     const summaryContent = document.getElementById('summary-content');
-    
-    // Form fields
+
     const eventDateInput = document.getElementById('event-date');
-    const eventTypeSelect = document.getElementById('event-type');
-    const chairCountInput = document.getElementById('item-quantity');
-    const chairStyleSelect = document.getElementById('chair-style');
-    const venueNameInput = document.getElementById('venue-name');
-    const venueAddressInput = document.getElementById('venue-address');
+    const serviceTypeSelect = document.getElementById('service-type');
+    const itemQuantityInput = document.getElementById('item-quantity');
+    const rentalDurationSelect = document.getElementById('rental-duration');
+    const deliveryOptionSelect = document.getElementById('delivery-option');
     const setupTimeInput = document.getElementById('setup-time');
     const breakdownTimeInput = document.getElementById('breakdown-time');
-    const contactNameInput = document.getElementById('contact-name');
-    const contactEmailInput = document.getElementById('contact-email');
-    const contactPhoneInput = document.getElementById('contact-phone');
-    const specialRequestsInput = document.getElementById('special-requests');
-    
-    const pricingData = {
-        'chiavari-gold': 2,
-        'chiavari-silver': 2,
-        'chiavari-white': 2,
-        'ghost': 2,
-        'ghost-chair': 2,
-        'cross-back': 2,
-        'cross-back-natural': 2,
-        'cross-back-walnut': 2,
-        'folding-white': 2,
-        'folding-black': 2,
-        'chair-with-cover': 2.5
+
+    const servicePricing = {
+        'chairs': 2,
+        'chairs-covered': 2.5,
+        'tables-rect': 10,
+        'tables-round': 10,
+        'tents-10x20': 100,
+        'tents-10x30': 150,
+        'tents-20x40': 350,
+        'backdrops': 30,
+        'decorations': 200
     };
-    
-    // Add date input validation
+
+    function setActiveStep(stepNumber) {
+        formSteps.forEach(step => {
+            const num = parseInt(step.getAttribute('data-step'), 10);
+            step.classList.toggle('active', num === stepNumber);
+        });
+
+        stepIndicators.forEach(ind => {
+            const num = parseInt(ind.getAttribute('data-step-indicator'), 10);
+            ind.classList.toggle('active', num === stepNumber);
+            ind.classList.toggle('completed', num < stepNumber);
+        });
+    }
+
     if (eventDateInput) {
         eventDateInput.addEventListener('input', function(e) {
             let value = e.target.value.replace(/\D/g, '');
             if (value.length >= 4) {
-                value = value.slice(0,2) + '/' + value.slice(2);
+                value = value.slice(0, 2) + '/' + value.slice(2);
             }
             if (value.length >= 7) {
-                value = value.slice(0,5) + '/' + value.slice(5,9);
+                value = value.slice(0, 5) + '/' + value.slice(5, 9);
             }
             e.target.value = value;
-            
-            // Validate date
+
             if (value.length === 10) {
                 const date = new Date(value);
                 const today = new Date();
-                if (date < today) {
-                    showError(eventDateInput, 'Please select a future date');
+                today.setHours(0, 0, 0, 0);
+                if (isNaN(date.getTime()) || date < today) {
+                    showError(eventDateInput, 'Please select a valid future date');
+                } else if (window.YalemBookedDates && window.YalemBookedDates.isBooked(value)) {
+                    showError(eventDateInput, 'This date is already booked. Please select an available date.');
                 } else {
                     clearError(eventDateInput);
                 }
             }
+            updateBookingSummary();
         });
     }
 
-    // Helper functions for form validation
     function showError(input, message) {
         const formGroup = input.closest('.form-group');
+        if (!formGroup) return;
         let errorDiv = formGroup.querySelector('.error-message');
         if (!errorDiv) {
             errorDiv = document.createElement('div');
@@ -360,254 +394,201 @@ function initBookingForm() {
 
     function clearError(input) {
         const formGroup = input.closest('.form-group');
+        if (!formGroup) return;
         const errorDiv = formGroup.querySelector('.error-message');
-        if (errorDiv) {
-            errorDiv.remove();
-        }
+        if (errorDiv) errorDiv.remove();
         input.classList.remove('error');
     }
 
-    // Next step buttons
     nextButtons.forEach(button => {
         button.addEventListener('click', function() {
-            const currentStep = parseInt(this.closest('.form-step').getAttribute('data-step'));
-            const nextStep = currentStep + 1;
-            
-            // Validate current step
+            const currentStep = parseInt(this.closest('.form-step').getAttribute('data-step'), 10);
             if (validateStep(currentStep)) {
-                // Hide current step
-                document.querySelector(`.form-step[data-step="${currentStep}"]`).classList.remove('active');
-                
-                // Show next step
-                document.querySelector(`.form-step[data-step="${nextStep}"]`).classList.add('active');
-                
-                // Update booking summary
+                setActiveStep(currentStep + 1);
                 updateBookingSummary();
             }
         });
     });
-    
-    // Previous step buttons
+
     prevButtons.forEach(button => {
         button.addEventListener('click', function() {
-            const currentStep = parseInt(this.closest('.form-step').getAttribute('data-step'));
-            const prevStep = currentStep - 1;
-            
-            // Hide current step
-            document.querySelector(`.form-step[data-step="${currentStep}"]`).classList.remove('active');
-            
-            // Show previous step
-            document.querySelector(`.form-step[data-step="${prevStep}"]`).classList.add('active');
+            const currentStep = parseInt(this.closest('.form-step').getAttribute('data-step'), 10);
+            setActiveStep(currentStep - 1);
         });
     });
-    
-    // Add this helper function to convert 24-hour time to 12-hour format
+
     function formatTime12Hour(time24) {
         if (!time24) return '';
-        
         const [hours, minutes] = time24.split(':');
         let hour = parseInt(hours, 10);
         const ampm = hour >= 12 ? 'PM' : 'AM';
-        
-        // Convert to 12-hour format
-        hour = hour % 12;
-        hour = hour ? hour : 12; // Convert '0' to '12'
-        
+        hour = hour % 12 || 12;
         return `${hour}:${minutes} ${ampm}`;
     }
 
-    // Form submission
-    if (bookingForm) {
-        bookingForm.addEventListener('submit', function(e) {
-            e.preventDefault();
-            
-            // Validate final step
-            if (validateStep(3)) {
-                // Get the form data
-                const formData = new FormData(bookingForm);
-                
-                // Format times before sending
-                const setupTime = setupTimeInput ? setupTimeInput.value : '';
-                const breakdownTime = breakdownTimeInput ? breakdownTimeInput.value : '';
-                
-                // Remove the original time values
-                formData.delete('setup-time');
-                formData.delete('breakdown-time');
-                
-                // Add formatted time values
-                formData.append('setup-time', formatTime12Hour(setupTime) + ' (Original: ' + setupTime + ')');
-                formData.append('breakdown-time', formatTime12Hour(breakdownTime) + ' (Original: ' + breakdownTime + ')');
-                
-                // Add summary information to form data
-                if (summaryContent) {
-                    formData.append('booking-summary', summaryContent.innerText);
-                }
-                
-                // Show loading state
-                const submitButton = bookingForm.querySelector('button[type="submit"]');
-                const originalText = submitButton.textContent;
-                submitButton.textContent = 'Submitting...';
-                submitButton.disabled = true;
-                
-                // Submit form to Formspree
-                fetch(bookingForm.getAttribute('action'), {
-                    method: 'POST',
-                    body: formData,
-                    headers: {
-                        'Accept': 'application/json'
-                    }
-                })
-                .then(response => {
-                    if (response.ok) {
-                        // Show success message
-                        const successMessage = document.getElementById('booking-success-message');
-                        if (successMessage) {
-                            // Hide the form buttons while showing success message
-                            const formButtons = document.querySelector('.form-buttons');
-                            if (formButtons) {
-                                formButtons.style.display = 'none';
-                            }
-                            
-                            // Show success message
-                            successMessage.style.display = 'block';
-                            
-                            // Add a "New Booking" button to the success message
-                            if (!document.getElementById('new-booking-btn')) {
-                                const newBookingBtn = document.createElement('button');
-                                newBookingBtn.id = 'new-booking-btn';
-                                newBookingBtn.className = 'btn btn-primary';
-                                newBookingBtn.textContent = 'Make Another Booking';
-                                newBookingBtn.style.marginTop = '15px';
-                                successMessage.appendChild(newBookingBtn);
-                                
-                                // Add event listener to reset form when button is clicked
-                                newBookingBtn.addEventListener('click', function() {
-                                    // Reset form
-                                    bookingForm.reset();
-                                    
-                                    // Go back to first step
-                                    formSteps.forEach(step => step.classList.remove('active'));
-                                    formSteps[0].classList.add('active');
-                                    
-                                    // Clear summary
-                                    if (summaryContent) {
-                                        summaryContent.innerHTML = '<p>Please select your dates and details to see a summary of your booking.</p>';
-                                    }
-                                    
-                                    // Hide success message and restore form buttons
-                                    successMessage.style.display = 'none';
-                                    if (formButtons) {
-                                        formButtons.style.display = 'flex';
-                                    }
-                                    
-                                    // Remove the button
-                                    newBookingBtn.remove();
-                                });
-                            }
-                            
-                            // Scroll to success message
-                            successMessage.scrollIntoView({ behavior: 'smooth' });
-                        } else {
-                            alert('Thank you for your booking request! Your booking has been submitted. We will call and email you shortly to confirm your booking details.');
-                            
-                            // Reset form only after alert is dismissed
-                            bookingForm.reset();
-                            
-                            // Go back to first step
-                            formSteps.forEach(step => step.classList.remove('active'));
-                            formSteps[0].classList.add('active');
-                            
-                            // Clear summary
-                            if (summaryContent) {
-                                summaryContent.innerHTML = '<p>Please select your dates and details to see a summary of your booking.</p>';
-                            }
-                        }
-                    } else {
-                        throw new Error('Form submission failed');
-                    }
-                })
-                .catch(error => {
-                    console.error('Error:', error);
-                    alert('There was a problem submitting your form. Please try again later.');
-                })
-                .finally(() => {
-                    // Reset button state
-                    submitButton.textContent = originalText;
-                    submitButton.disabled = false;
-                });
+    bookingForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        if (!validateStep(3)) return;
+
+        const formData = new FormData(bookingForm);
+        const setupTime = setupTimeInput ? setupTimeInput.value : '';
+        const breakdownTime = breakdownTimeInput ? breakdownTimeInput.value : '';
+
+        formData.delete('setup-time');
+        formData.delete('breakdown-time');
+        formData.append('setup-time', formatTime12Hour(setupTime) + ' (Original: ' + setupTime + ')');
+        formData.append('breakdown-time', formatTime12Hour(breakdownTime) + ' (Original: ' + breakdownTime + ')');
+
+        if (summaryContent) {
+            formData.append('booking-summary', summaryContent.innerText);
+        }
+
+        const submitButton = bookingForm.querySelector('button[type="submit"]');
+        const originalText = submitButton.textContent;
+        submitButton.textContent = 'Submitting...';
+        submitButton.disabled = true;
+
+        fetch(bookingForm.getAttribute('action'), {
+            method: 'POST',
+            body: formData,
+            headers: { 'Accept': 'application/json' }
+        })
+        .then(response => {
+            if (!response.ok) throw new Error('Form submission failed');
+            if (eventDateInput && eventDateInput.value && window.YalemBookedDates) {
+                window.YalemBookedDates.addLocal(eventDateInput.value);
             }
+            const successMessage = document.getElementById('booking-success-message');
+            const step3Buttons = bookingForm.querySelector('.form-step[data-step="3"] .form-buttons');
+
+            if (successMessage) {
+                if (step3Buttons) step3Buttons.style.display = 'none';
+                successMessage.style.display = 'block';
+
+                if (!document.getElementById('new-booking-btn')) {
+                    const newBookingBtn = document.createElement('button');
+                    newBookingBtn.type = 'button';
+                    newBookingBtn.id = 'new-booking-btn';
+                    newBookingBtn.className = 'btn btn-primary';
+                    newBookingBtn.textContent = 'Make Another Booking';
+                    newBookingBtn.style.marginTop = '1rem';
+                    successMessage.appendChild(newBookingBtn);
+
+                    newBookingBtn.addEventListener('click', function() {
+                        bookingForm.reset();
+                        setActiveStep(1);
+                        updateBookingSummary();
+                        successMessage.style.display = 'none';
+                        if (step3Buttons) step3Buttons.style.display = 'flex';
+                        newBookingBtn.remove();
+                    });
+                }
+
+                successMessage.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('There was a problem submitting your form. Please try again later.');
+        })
+        .finally(() => {
+            submitButton.textContent = originalText;
+            submitButton.disabled = false;
         });
-    }
-    
-    // Validate form step
+    });
+
     function validateStep(step) {
         let isValid = true;
-        
-        // Get all required fields in the current step
-        const currentStepElement = document.querySelector(`.form-step[data-step="${step}"]`);
+        const currentStepElement = bookingForm.querySelector(`.form-step[data-step="${step}"]`);
+        if (!currentStepElement) return true;
         const requiredFields = currentStepElement.querySelectorAll('[required]');
-        
-        // Check each required field
+
         requiredFields.forEach(field => {
             if (!field.value.trim()) {
                 isValid = false;
-                field.classList.add('error');
-                
-                // Add error message if it doesn't exist
-                if (!field.nextElementSibling || !field.nextElementSibling.classList.contains('error-message')) {
-                    const errorMessage = document.createElement('div');
-                    errorMessage.className = 'error-message';
-                    errorMessage.textContent = 'This field is required';
-                    field.parentNode.insertBefore(errorMessage, field.nextSibling);
-                }
+                showError(field, 'This field is required');
             } else {
-                field.classList.remove('error');
-                
-                // Remove error message if it exists
-                if (field.nextElementSibling && field.nextElementSibling.classList.contains('error-message')) {
-                    field.parentNode.removeChild(field.nextElementSibling);
-                }
+                clearError(field);
             }
         });
-        
+
+        if (step === 1 && eventDateInput && eventDateInput.value.trim()) {
+            const val = eventDateInput.value.trim();
+            const parsedDate = new Date(val);
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            if (!/^\d{2}\/\d{2}\/\d{4}$/.test(val) || isNaN(parsedDate.getTime())) {
+                isValid = false;
+                showError(eventDateInput, 'Please enter a valid date (MM/DD/YYYY)');
+            } else if (parsedDate < today) {
+                isValid = false;
+                showError(eventDateInput, 'Please select today or a future date');
+            } else if (window.YalemBookedDates && window.YalemBookedDates.isBooked(val)) {
+                isValid = false;
+                showError(eventDateInput, 'This date is already booked. Please choose another date.');
+            }
+        }
+
         return isValid;
     }
-    
-    // Update booking summary
+
     function updateBookingSummary() {
         if (!summaryContent) return;
-        
-        const date = eventDateInput.value;
-        const chairStyle = chairStyleSelect.value;
-        const chairCount = chairCountInput.value;
-        
+
+        const date = eventDateInput ? eventDateInput.value.trim() : '';
+        const serviceVal = serviceTypeSelect ? serviceTypeSelect.value : '';
+        const serviceText = serviceTypeSelect && serviceTypeSelect.selectedIndex > 0
+            ? serviceTypeSelect.options[serviceTypeSelect.selectedIndex].text.replace(/\s*\(.*?\)/, '')
+            : '';
+        const qty = itemQuantityInput ? parseInt(itemQuantityInput.value, 10) : 0;
+        const durationText = rentalDurationSelect && rentalDurationSelect.selectedIndex > 0
+            ? rentalDurationSelect.options[rentalDurationSelect.selectedIndex].text
+            : '';
+        const deliveryText = deliveryOptionSelect && deliveryOptionSelect.selectedIndex > 0
+            ? deliveryOptionSelect.options[deliveryOptionSelect.selectedIndex].text
+            : '';
+
+        if (!date && !serviceVal && !qty && !durationText && !deliveryText) {
+            summaryContent.innerHTML = '<p class="booking-summary-empty">Select your event date, rental item, and quantity to preview your estimated total here.</p>';
+            return;
+        }
+
         let summaryHTML = '<div class="booking-summary-content">';
-        
         if (date) {
-            summaryHTML += `<p><strong>Event Date:</strong> ${date}</p>`;
+            summaryHTML += `<div class="summary-line"><span>Event Date</span><strong>${date}</strong></div>`;
         }
-        
-        if (chairStyle && chairCount) {
-            const chairStyleName = chairStyleSelect.options[chairStyleSelect.selectedIndex].text;
-            const pricePerChair = pricingData[chairStyle] || 0;
-            const totalPrice = pricePerChair * chairCount;
-            
-            summaryHTML += `
-                <p><strong>Chair Style:</strong> ${chairStyleName}</p>
-                <p><strong>Quantity:</strong> ${chairCount}</p>
-                <p><strong>Price per Chair:</strong> $${pricePerChair.toFixed(2)}</p>
-                <p class="total"><strong>Total:</strong> $${totalPrice.toFixed(2)}</p>
-            `;
+        if (serviceText) {
+            summaryHTML += `<div class="summary-line"><span>Service</span><strong>${serviceText}</strong></div>`;
         }
-        
+        if (qty > 0) {
+            summaryHTML += `<div class="summary-line"><span>Quantity</span><strong>${qty}</strong></div>`;
+        }
+        if (durationText) {
+            summaryHTML += `<div class="summary-line"><span>Duration</span><strong>${durationText}</strong></div>`;
+        }
+        if (deliveryText) {
+            summaryHTML += `<div class="summary-line"><span>Delivery</span><strong>${deliveryText}</strong></div>`;
+        }
+        if (serviceVal && qty > 0 && servicePricing[serviceVal]) {
+            const unitPrice = servicePricing[serviceVal];
+            const totalPrice = unitPrice * qty;
+            summaryHTML += `<div class="summary-line total"><span>Estimated Total</span><strong>$${totalPrice.toFixed(2)}</strong></div>`;
+        }
         summaryHTML += '</div>';
         summaryContent.innerHTML = summaryHTML;
     }
-    
-    // Update summary when form fields change - WITH NULL CHECK
-    const fieldsToWatch = [eventDateInput, chairStyleSelect, chairCountInput].filter(field => field !== null);
+
+    const fieldsToWatch = [
+        eventDateInput,
+        serviceTypeSelect,
+        itemQuantityInput,
+        rentalDurationSelect,
+        deliveryOptionSelect
+    ].filter(Boolean);
+
     fieldsToWatch.forEach(field => {
         field.addEventListener('change', updateBookingSummary);
+        field.addEventListener('input', updateBookingSummary);
     });
 }
 
@@ -616,126 +597,96 @@ function initBookingForm() {
  */
 function initContactForm() {
     const contactForm = document.getElementById('contact-form');
-    
-    if (contactForm) {
-        // Show/hide quantity fields based on checkbox selection
-        const rentalItems = document.querySelectorAll('input[name="rental-items"]');
-        rentalItems.forEach(item => {
-            item.addEventListener('change', function() {
-                const quantityGroup = document.getElementById(`${this.id}-quantity-group`);
-                if (quantityGroup) {
-                    quantityGroup.style.display = this.checked ? 'block' : 'none';
-                }
-            });
+    if (!contactForm) return;
+
+    const rentalItems = contactForm.querySelectorAll('input[name="rental-items"]');
+    rentalItems.forEach(item => {
+        item.addEventListener('change', function() {
+            const quantityGroup = document.getElementById(`${this.id}-quantity-group`);
+            if (quantityGroup) {
+                quantityGroup.style.display = this.checked ? 'block' : 'none';
+            }
         });
-        
-        // Form validation before submission
-        contactForm.addEventListener('submit', function(e) {
-            let isValid = true;
-            
-            // Clear all previous error messages
-            const errorMessages = document.querySelectorAll('.error-message');
-            errorMessages.forEach(msg => msg.textContent = '');
-            
-            // Validate required fields
-            const requiredFields = contactForm.querySelectorAll('[required]');
-            requiredFields.forEach(field => {
-                if (!field.value.trim()) {
-                    const formGroup = field.closest('.form-group');
-                    const errorMessage = formGroup.querySelector('.error-message');
-                    if (errorMessage) {
-                        errorMessage.textContent = 'This field is required';
-                    }
-                    isValid = false;
-                }
-            });
-            
-            // Validate email format
-            const emailField = document.getElementById('email');
-            if (emailField && emailField.value.trim()) {
-                const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-                if (!emailPattern.test(emailField.value)) {
-                    const formGroup = emailField.closest('.form-group');
-                    const errorMessage = formGroup.querySelector('.error-message');
-                    if (errorMessage) {
-                        errorMessage.textContent = 'Please enter a valid email address';
-                    }
-                    isValid = false;
-                }
+    });
+
+    contactForm.addEventListener('submit', function(e) {
+        let isValid = true;
+
+        contactForm.querySelectorAll('.error-message').forEach(msg => { msg.textContent = ''; });
+
+        const requiredFields = contactForm.querySelectorAll('[required]');
+        requiredFields.forEach(field => {
+            if (!field.value.trim()) {
+                const formGroup = field.closest('.form-group');
+                const errorMessage = formGroup ? formGroup.querySelector('.error-message') : null;
+                if (errorMessage) errorMessage.textContent = 'This field is required';
+                field.classList.add('error');
+                isValid = false;
+            } else {
+                field.classList.remove('error');
             }
-            
-            // If validation fails, prevent submission
-            if (!isValid) {
-                e.preventDefault();
-                return;
+        });
+
+        const emailField = contactForm.querySelector('#email');
+        if (emailField && emailField.value.trim()) {
+            const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailPattern.test(emailField.value)) {
+                const formGroup = emailField.closest('.form-group');
+                const errorMessage = formGroup ? formGroup.querySelector('.error-message') : null;
+                if (errorMessage) errorMessage.textContent = 'Please enter a valid email address';
+                emailField.classList.add('error');
+                isValid = false;
             }
-            
-            // Handle form submission with Formspree
-            if (contactForm.getAttribute('action').includes('formspree.io')) {
-                e.preventDefault();
-                
-                const formData = new FormData(contactForm);
-                
-                fetch(contactForm.getAttribute('action'), {
-                    method: 'POST',
-                    body: formData,
-                    headers: {
-                        'Accept': 'application/json'
-                    }
-                })
-                .then(response => {
-                    if (response.ok) {
-                        // Get submit button to hide it
-                        const submitButton = contactForm.querySelector('button[type="submit"]');
-                        if (submitButton) {
-                            submitButton.style.display = 'none';
-                        }
-                        
-                        // Show success message
-                        const successMessage = document.getElementById('form-success-message');
-                        successMessage.style.display = 'block';
-                        
-                        // Add a "New Request" button to the success message
-                        if (!document.getElementById('new-request-btn')) {
-                            const newRequestBtn = document.createElement('button');
-                            newRequestBtn.id = 'new-request-btn';
-                            newRequestBtn.className = 'btn btn-primary';
-                            newRequestBtn.textContent = 'Make Another Request';
-                            newRequestBtn.style.marginTop = '15px';
-                            successMessage.appendChild(newRequestBtn);
-                            
-                            // Add event listener to reset form when button is clicked
-                            newRequestBtn.addEventListener('click', function() {
-                                // Reset form
-                                contactForm.reset();
-                                
-                                // Reset quantity fields display
-                                document.querySelectorAll('.quantity-group').forEach(group => {
-                                    group.style.display = 'none';
-                                });
-                                
-                                // Hide success message and restore submit button
-                                successMessage.style.display = 'none';
-                                if (submitButton) {
-                                    submitButton.style.display = 'block';
-                                }
-                                
-                                // Remove the button
-                                newRequestBtn.remove();
+        }
+
+        if (!isValid) {
+            e.preventDefault();
+            return;
+        }
+
+        if (contactForm.getAttribute('action').includes('formspree.io')) {
+            e.preventDefault();
+            const formData = new FormData(contactForm);
+
+            fetch(contactForm.getAttribute('action'), {
+                method: 'POST',
+                body: formData,
+                headers: { 'Accept': 'application/json' }
+            })
+            .then(response => {
+                if (!response.ok) throw new Error('Form submission failed');
+                const submitButton = contactForm.querySelector('button[type="submit"]');
+                if (submitButton) submitButton.style.display = 'none';
+
+                const successMessage = document.getElementById('form-success-message');
+                if (successMessage) {
+                    successMessage.style.display = 'block';
+                    if (!document.getElementById('new-request-btn')) {
+                        const newRequestBtn = document.createElement('button');
+                        newRequestBtn.type = 'button';
+                        newRequestBtn.id = 'new-request-btn';
+                        newRequestBtn.className = 'btn btn-primary';
+                        newRequestBtn.textContent = 'Make Another Request';
+                        newRequestBtn.style.marginTop = '1rem';
+                        successMessage.appendChild(newRequestBtn);
+
+                        newRequestBtn.addEventListener('click', function() {
+                            contactForm.reset();
+                            contactForm.querySelectorAll('.quantity-group').forEach(group => {
+                                group.style.display = 'none';
                             });
-                        }
-                        
-                        // Scroll to success message
-                        successMessage.scrollIntoView({ behavior: 'smooth' });
-                    } else {
-                        throw new Error('Form submission failed');
+                            successMessage.style.display = 'none';
+                            if (submitButton) submitButton.style.display = 'inline-flex';
+                            newRequestBtn.remove();
+                        });
                     }
-                })
-                .catch(error => {
-                    console.error('Error:', error);
-                    alert('There was a problem submitting your form. Please try again later.');
-                });
-            }
-        });
-    }
-} 
+                    successMessage.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('There was a problem submitting your form. Please try again later.');
+            });
+        }
+    });
+}

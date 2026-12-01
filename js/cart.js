@@ -154,7 +154,12 @@ function showCartToast(message) {
   var toast = document.createElement("div");
   toast.id = "cart-toast";
   toast.className = "cart-toast";
-  toast.innerHTML = '<i class="fas fa-check-circle"></i> ' + message;
+  var onCheckout = window.location.pathname.indexOf("checkout.html") !== -1;
+  toast.innerHTML =
+    '<i class="fas fa-check-circle"></i><span>' +
+    message +
+    "</span>" +
+    (onCheckout ? "" : '<a href="checkout.html" class="cart-toast-link">View Cart &rarr;</a>');
   document.body.appendChild(toast);
 
   // Trigger animation
@@ -162,11 +167,11 @@ function showCartToast(message) {
     toast.classList.add("show");
   });
 
-  // Auto-remove after 2.5s
+  // Auto-remove after 3s
   setTimeout(function () {
     toast.classList.remove("show");
     setTimeout(function () {
       toast.remove();
     }, 300);
-  }, 2500);
+  }, 3000);
 }

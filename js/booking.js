@@ -12,13 +12,8 @@ document.addEventListener('DOMContentLoaded', function() {
         autoPlaceholder: "aggressive"
     });
 
-    // Sample unavailable dates (for demonstration)
-    const unavailableDates = [
-        "2023-12-10", "2023-12-11", "2023-12-12",
-        "2023-12-24", "2023-12-25", "2023-12-26",
-        "2024-01-01", "2024-01-15", "2024-01-16",
-        "2024-02-14", "2024-02-15"
-    ];
+    // Live booked/unavailable dates loaded from /api/booked-dates (with static fallback)
+    let unavailableDates = [];
 
     // Initialize date picker
     const today = new Date();
@@ -90,6 +85,17 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         }
     });
+
+    // Load live booked dates into Flatpickr
+    if (window.YalemBookedDates) {
+        window.YalemBookedDates.load().then(function(datesSet) {
+            unavailableDates = Array.from(datesSet);
+            if (datePicker) {
+                datePicker.set('disable', unavailableDates);
+                datePicker.redraw();
+            }
+        });
+    }
 
     // Handle window resize for responsive calendar
     window.addEventListener('resize', function() {

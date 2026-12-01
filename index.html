@@ -3,36 +3,39 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Yalem Event Rentals | Premium Event Rentals</title>
+    <title>Yalem Event Rentals | Premium Event Rentals in the DMV</title>
+    <meta name="description" content="Yalem Event Rentals provides premium chairs, tables, tents, and backdrops across Maryland, Washington D.C., and Virginia.">
     <link rel="stylesheet" href="css/styles.css">
     <link rel="stylesheet" href="css/checkout.css">
     <link rel="stylesheet" href="css/calendar.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/fullcalendar@5.10.1/main.min.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Raleway:wght@300;400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
 </head>
 <body>
     <header>
         <nav class="navbar">
             <div class="logo">
-                <h1>Yalem Event Rentals</h1>
+                <a href="#home">Yalem <span class="logo-accent">Event Rentals</span></a>
             </div>
-            <div class="menu-toggle">
+            <button type="button" class="menu-toggle" aria-label="Toggle navigation menu" aria-expanded="false">
                 <span></span>
                 <span></span>
                 <span></span>
-            </div>
+            </button>
             <ul class="nav-links">
                 <li><a href="#home">Home</a></li>
                 <li><a href="#services">Services</a></li>
-                <li><a href="#gallery">Gallery</a></li>
+                <li><a href="#gallery">Collections</a></li>
                 <li><a href="#booking">Book Now</a></li>
+                <li><a href="#faq">FAQ</a></li>
                 <li><a href="#contact">Contact</a></li>
                 <li>
-                    <a href="checkout.html" class="cart-link" id="nav-cart-link">
+                    <a href="checkout.html" class="cart-link" id="nav-cart-link" aria-label="Shopping cart">
                         <i class="fas fa-shopping-cart"></i>
+                        <span>Cart</span>
                         <span class="cart-badge" id="cart-badge">0</span>
                     </a>
                 </li>
@@ -44,230 +47,288 @@
         <!-- Hero Section -->
         <section id="home" class="hero">
             <div class="hero-content">
-                <h2 class="hero-slogan"><em>A World-Class Experience for Every Occasion</em></h2>
+                <span class="hero-badge"><i class="fas fa-map-marker-alt"></i> Serving Maryland, D.C. &amp; Virginia</span>
+                <h1 class="hero-slogan">A World-Class Experience for <em>Every Occasion</em></h1>
                 <p class="hero-description">
-              YALEM Rentals is the premier provider of chair and table rentals throughout the DMV area.
-              From weddings and parties to funerals and corporate events, we offer a comprehensive selection
-              of high-quality rentals tailored to any occasion—backed by exceptional customer service and a
-              commitment to your satisfaction.
-               </p>
-               <a href="#booking" class="btn btn-primary">Book Now</a>
+                    Premium chairs, tables, tents, and backdrops delivered with care across the DMV area.
+                    From weddings and celebrations to corporate gatherings, we make event setup effortless.
+                </p>
+                <div class="hero-actions">
+                    <a href="#gallery" class="btn btn-primary">Browse Rentals</a>
+                    <a href="#booking" class="btn btn-hero-outline">Request a Quote</a>
+                </div>
+                <div class="hero-trust">
+                    <span><i class="fas fa-clock"></i> Open 24/7</span>
+                    <span><i class="fas fa-truck"></i> Delivery &amp; Setup Available</span>
+                    <span><i class="fas fa-shield-alt"></i> Quality Guaranteed</span>
+                </div>
             </div>
-         </section>
-        <!-- Services Section -->
+        </section>
+
+        <!-- Services & Pricing Section -->
         <section id="services" class="services">
             <div class="container">
-                <h2 class="section-title">Services & Pricing</h2>
-                <div class="decorative-line"></div>
+                <div class="section-header">
+                    <span class="section-eyebrow">Transparent Rates</span>
+                    <h2 class="section-title">Services &amp; Pricing</h2>
+                    <p class="section-subtitle">Simple, straightforward pricing for every piece you need. Select a category to jump right into our collection.</p>
+                    <div class="decorative-line"></div>
+                </div>
                 <div class="services-grid">
-                    <a href="#gallery-chairs" class="service-card" data-category="chairs" onclick="filterGallery('chairs')">
+                    <a href="#gallery" class="service-card" data-category="chairs" onclick="filterGallery('chairs')">
                         <div class="service-icon"><i class="fas fa-chair"></i></div>
                         <h3>Chairs</h3>
-                        <div class="price">
-                            <span class="currency">$</span>
-                            <span class="amount">2</span>
-                            <span class="period">/ chair</span>
+                        <div class="service-price-list">
+                            <div class="service-price-row">
+                                <span class="service-tier-label">Standard / Chiavari / Folding</span>
+                                <span class="service-tier-amount">$2 / chair</span>
+                            </div>
+                            <div class="service-price-row">
+                                <span class="service-tier-label">Chair with Cover</span>
+                                <span class="service-tier-amount">$2.50 / chair</span>
+                            </div>
                         </div>
-                        <div class="price">
-                            <span class="currency">$</span>
-                            <span class="amount">2.50</span>
-                            <span class="period">/ chair with cover</span>
-                        </div>
+                        <span class="service-card-cta">Browse Chairs <i class="fas fa-arrow-right"></i></span>
                     </a>
-                    
-                    <a href="#gallery-tables" class="service-card" data-category="tables" onclick="filterGallery('tables')">
+
+                    <a href="#gallery" class="service-card" data-category="tables" onclick="filterGallery('tables')">
                         <div class="service-icon"><i class="fas fa-table"></i></div>
                         <h3>Tables</h3>
-                        <div class="price">
-                            <span class="currency">$</span>
-                            <span class="amount">10</span>
-                            <span class="period">/ table</span>
+                        <div class="service-price-list">
+                            <div class="service-price-row">
+                                <span class="service-tier-label">Round &amp; Banquet Tables</span>
+                                <span class="service-tier-amount">$10 / table</span>
+                            </div>
                         </div>
+                        <span class="service-card-cta">Browse Tables <i class="fas fa-arrow-right"></i></span>
                     </a>
-                    
-                    <a href="#gallery-tents" class="service-card" data-category="tents" onclick="filterGallery('tents')">
+
+                    <a href="#gallery" class="service-card" data-category="tents" onclick="filterGallery('tents')">
                         <div class="service-icon"><i class="fas fa-campground"></i></div>
                         <h3>Tents</h3>
-                        <div class="price">
-                            <span class="currency">$</span>
-                            <span class="amount">100</span>
-                            <span class="period">/ 24hr (10x20)</span>
+                        <div class="service-price-list">
+                            <div class="service-price-row">
+                                <span class="service-tier-label">10×20 Canopy (24hr)</span>
+                                <span class="service-tier-amount">$100</span>
+                            </div>
+                            <div class="service-price-row">
+                                <span class="service-tier-label">10×30 Canopy (24hr)</span>
+                                <span class="service-tier-amount">$150</span>
+                            </div>
+                            <div class="service-price-row">
+                                <span class="service-tier-label">20×40 Large Tent (24hr)</span>
+                                <span class="service-tier-amount">$350</span>
+                            </div>
                         </div>
-                        <div class="price">
-                            <span class="currency">$</span>
-                            <span class="amount">150</span>
-                            <span class="period">/ 24hr (10x30)</span>
-                        </div>
-                        <div class="price">
-                            <span class="currency">$</span>
-                            <span class="amount">350</span>
-                            <span class="period">/ 24hr (20x40)</span>
-                        </div>
+                        <span class="service-card-cta">Browse Tents <i class="fas fa-arrow-right"></i></span>
                     </a>
-                    
-                    <a href="#gallery-backdrops" class="service-card" data-category="backdrops" onclick="filterGallery('backdrops')">
+
+                    <a href="#gallery" class="service-card" data-category="backdrops" onclick="filterGallery('backdrops')">
                         <div class="service-icon"><i class="fas fa-star"></i></div>
-                        <h3>Two piece arc set</h3>
-                        <div class="price">
-                            <span class="currency">$</span>
-                            <span class="amount">30</span>
-                            <span class="period">/ set</span>
+                        <h3>Arcs &amp; Backdrops</h3>
+                        <div class="service-price-list">
+                            <div class="service-price-row">
+                                <span class="service-tier-label">Two-Piece Arc Set</span>
+                                <span class="service-tier-amount">$30 / set</span>
+                            </div>
+                            <div class="service-price-row">
+                                <span class="service-tier-label">Arc Set + Custom Balloons</span>
+                                <span class="service-tier-amount">$200 / set</span>
+                            </div>
                         </div>
-                        <div class="price">
-                            <span class="currency">$</span>
-                            <span class="amount">200</span>
-                            <span class="period">/ arch set with customizable ballons</span>
-                        </div>
+                        <span class="service-card-cta">Browse Backdrops <i class="fas fa-arrow-right"></i></span>
                     </a>
                 </div>
             </div>
         </section>
 
-        <!-- Gallery Section -->
+        <!-- Gallery / Rental Collections Section -->
         <section id="gallery" class="gallery">
             <div class="container">
-                <h2 class="section-title">Rental Collections</h2>
-                <div class="gallery-filter">
-                    <button class="filter-btn active" data-filter="all">All</button>
-                    <button class="filter-btn" data-filter="chairs">Chairs</button>
-                    <button class="filter-btn" data-filter="tables">Tables</button>
-                    <button class="filter-btn" data-filter="tents">Tents</button>
-                    <button class="filter-btn" data-filter="backdrops">Backdrops</button>
+                <div class="section-header">
+                    <span class="section-eyebrow">Our Inventory</span>
+                    <h2 class="section-title">Rental Collections</h2>
+                    <p class="section-subtitle">Choose your quantities and add items directly to your cart for quick deposit checkout.</p>
+                    <div class="decorative-line"></div>
                 </div>
-            <div class="gallery-grid" id="product-gallery-grid">
-                <!-- Products will be injected dynamically from js/main.js -->
+                <div class="gallery-filter" role="tablist" aria-label="Filter rental collections">
+                    <button type="button" class="filter-btn active" data-filter="all">All</button>
+                    <button type="button" class="filter-btn" data-filter="chairs">Chairs</button>
+                    <button type="button" class="filter-btn" data-filter="tables">Tables</button>
+                    <button type="button" class="filter-btn" data-filter="tents">Tents</button>
+                    <button type="button" class="filter-btn" data-filter="backdrops">Backdrops</button>
+                </div>
+                <div class="gallery-grid" id="product-gallery-grid">
+                    <!-- Products injected dynamically from js/main.js -->
+                </div>
             </div>
         </section>
 
         <!-- Booking Section -->
         <section id="booking" class="booking">
             <div class="container">
-                <h2 class="section-title">Book Your Event</h2>
-                <div class="decorative-line"></div>
-                <div class="booking-container">
-                    <div class="form-container">
+                <div class="section-header">
+                    <span class="section-eyebrow">Reserve Your Date</span>
+                    <h2 class="section-title">Book Your Event</h2>
+                    <p class="section-subtitle">Prefer a custom quote or multi-item booking? Share your event details in three quick steps.</p>
+                    <div class="decorative-line"></div>
+                </div>
+
+                <div class="booking-layout">
+                    <div class="booking-form-card">
+                        <div class="booking-steps" aria-label="Booking progress">
+                            <div class="booking-step-indicator active" data-step-indicator="1">
+                                <span class="booking-step-num">1</span>
+                                <span class="booking-step-label">Event Details</span>
+                            </div>
+                            <div class="booking-step-divider"></div>
+                            <div class="booking-step-indicator" data-step-indicator="2">
+                                <span class="booking-step-num">2</span>
+                                <span class="booking-step-label">Venue &amp; Setup</span>
+                            </div>
+                            <div class="booking-step-divider"></div>
+                            <div class="booking-step-indicator" data-step-indicator="3">
+                                <span class="booking-step-num">3</span>
+                                <span class="booking-step-label">Contact Info</span>
+                            </div>
+                        </div>
+
                         <form id="booking-form" class="booking-form" action="https://formspree.io/f/myzepqby" method="POST">
                             <div class="form-step active" data-step="1">
                                 <h3>Event Details</h3>
-                                <!-- Calendar Display (Read-only) -->
                                 <div class="calendar-container">
                                     <div id="booking-calendar"></div>
-                                    <small class="calendar-note">* Calendar shows available dates. Please use the input field below to enter your event date.</small>
+                                    <small class="calendar-note">Click an available date on the calendar or enter your event date below.</small>
                                 </div>
-                                <div class="form-group">
-                                    <label for="event-date">Event Date (MM/DD/YYYY) <span class="required">*</span></label>
-                                    <input type="text" 
-                                           id="event-date" 
-                                           name="event-date"
-                                           placeholder="Enter your event date" 
-                                           pattern="\d{2}/\d{2}/\d{4}"
-                                           title="Please use format: MM/DD/YYYY"
-                                           required>
-                                    <small class="form-text">Example: 03/25/2024</small>
+                                <div class="form-row-2">
+                                    <div class="form-group">
+                                        <label for="event-date">Event Date (MM/DD/YYYY) <span class="required">*</span></label>
+                                        <input type="text"
+                                               id="event-date"
+                                               name="event-date"
+                                               placeholder="MM/DD/YYYY"
+                                               pattern="\d{2}/\d{2}/\d{4}"
+                                               title="Please use format: MM/DD/YYYY"
+                                               required>
+                                        <small class="form-text">Example: 06/15/2026</small>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="service-type">Service Type <span class="required">*</span></label>
+                                        <select id="service-type" name="service-type" required>
+                                            <option value="">Select service type</option>
+                                            <option value="chairs">Chairs ($2/chair)</option>
+                                            <option value="chairs-covered">Chairs with Covers ($2.50/chair)</option>
+                                            <option value="tables-rect">Rectangular Tables ($10/table)</option>
+                                            <option value="tables-round">Round Tables ($10/table)</option>
+                                            <option value="tents-10x20">10×20 Tent ($100/24hr)</option>
+                                            <option value="tents-10x30">10×30 Tent ($150/24hr)</option>
+                                            <option value="tents-20x40">20×40 Large Tent ($350/24hr)</option>
+                                            <option value="backdrops">Two-Piece Arc Set ($30/set)</option>
+                                            <option value="decorations">Arc Set + Custom Balloons ($200)</option>
+                                        </select>
+                                    </div>
                                 </div>
-                                <div class="form-group">
-                                    <label for="service-type">Service Type <span class="required">*</span></label>
-                                    <select id="service-type" name="service-type" required>
-                                        <option value="">Select service type</option>
-                                        <option value="chairs">Chairs</option>
-                                        <option value="chairs-covered">Chairs with Covers</option>
-                                        <option value="tables-rect">Rectangular Tables</option>
-                                        <option value="tables-round">Round Tables</option>
-                                        <option value="tents-10x20">10x20 Tent</option>
-                                        <option value="tents-10x30">10x30 Tent</option>
-                                        <option value="tents-20x40">20x40 Large Tent</option>
-                                        <option value="backdrops">Backdrops</option>
-                                        <option value="decorations">Other Decorations</option>
-                                    </select>
-                                </div>
-                                <div class="form-group">
-                                    <label for="item-quantity">Quantity <span class="required">*</span></label>
-                                    <input type="number" id="item-quantity" name="item-quantity" min="1" required>
-                                </div>
-                                <div class="form-group">
-                                    <label for="rental-duration">Rental Duration <span class="required">*</span></label>
-                                    <select id="rental-duration" name="rental-duration" required>
-                                        <option value="">Select rental duration</option>
-                                        <option value="6-hours">6 Hours</option>
-                                        <option value="12-hours">12 Hours</option>
-                                        <option value="24-hours">24 Hours</option>
-                                        <option value="24-7">24/7 Hours</option>
-                                        <option value="weekend">Weekend (Friday-Sunday)</option>
-                                        <option value="week">Full Week</option>
-                                    </select>
+                                <div class="form-row-2">
+                                    <div class="form-group">
+                                        <label for="item-quantity">Quantity <span class="required">*</span></label>
+                                        <input type="number" id="item-quantity" name="item-quantity" min="1" placeholder="e.g. 50" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="rental-duration">Rental Duration <span class="required">*</span></label>
+                                        <select id="rental-duration" name="rental-duration" required>
+                                            <option value="">Select rental duration</option>
+                                            <option value="6-hours">6 Hours</option>
+                                            <option value="12-hours">12 Hours</option>
+                                            <option value="24-hours">24 Hours</option>
+                                            <option value="24-7">24/7 Hours</option>
+                                            <option value="weekend">Weekend (Friday–Sunday)</option>
+                                            <option value="week">Full Week</option>
+                                        </select>
+                                    </div>
                                 </div>
                                 <div class="form-group">
                                     <label for="delivery-option">Delivery Option <span class="required">*</span></label>
                                     <select id="delivery-option" name="delivery-option" required>
                                         <option value="">Select delivery option</option>
-                                        <option value="delivery">Delivery</option>
+                                        <option value="delivery">Delivery &amp; Pickup</option>
                                         <option value="pickup">Self Pickup</option>
                                     </select>
                                 </div>
                                 <div class="form-buttons">
-                                    <button type="button" class="btn btn-primary next-step">Continue</button>
+                                    <button type="button" class="btn btn-primary next-step">Continue <i class="fas fa-arrow-right"></i></button>
                                 </div>
                             </div>
+
                             <div class="form-step" data-step="2">
-                                <h3>Venue & Setup</h3>
+                                <h3>Venue &amp; Setup</h3>
                                 <div class="form-group">
                                     <label for="venue-name">Venue Name <span class="required">*</span></label>
-                                    <input type="text" id="venue-name" name="venue-name" required>
+                                    <input type="text" id="venue-name" name="venue-name" placeholder="Hall, residence, park, or event space" required>
                                 </div>
                                 <div class="form-group">
                                     <label for="venue-address">Venue Address <span class="required">*</span></label>
-                                    <textarea id="venue-address" name="venue-address" required></textarea>
+                                    <textarea id="venue-address" name="venue-address" placeholder="Street address, city, state, ZIP" required></textarea>
                                 </div>
-                                <div class="form-group">
-                                    <label for="setup-time">Setup Time <span class="required">*</span></label>
-                                    <input type="time" id="setup-time" name="setup-time" required>
-                                </div>
-                                <div class="form-group">
-                                    <label for="breakdown-time">Breakdown Time <span class="required">*</span></label>
-                                    <input type="time" id="breakdown-time" name="breakdown-time" required>
+                                <div class="form-row-2">
+                                    <div class="form-group">
+                                        <label for="setup-time">Setup Time <span class="required">*</span></label>
+                                        <input type="time" id="setup-time" name="setup-time" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="breakdown-time">Breakdown Time <span class="required">*</span></label>
+                                        <input type="time" id="breakdown-time" name="breakdown-time" required>
+                                    </div>
                                 </div>
                                 <div class="form-buttons">
-                                    <button type="button" class="btn btn-secondary prev-step">Back</button>
-                                    <button type="button" class="btn btn-primary next-step">Continue</button>
+                                    <button type="button" class="btn btn-secondary prev-step"><i class="fas fa-arrow-left"></i> Back</button>
+                                    <button type="button" class="btn btn-primary next-step">Continue <i class="fas fa-arrow-right"></i></button>
                                 </div>
                             </div>
+
                             <div class="form-step" data-step="3">
                                 <h3>Contact Information</h3>
                                 <div class="form-group">
                                     <label for="contact-name">Full Name <span class="required">*</span></label>
-                                    <input type="text" id="contact-name" name="name" required>
+                                    <input type="text" id="contact-name" name="name" placeholder="Your full name" required>
                                 </div>
-                                <div class="form-group">
-                                    <label for="contact-email">Email <span class="required">*</span></label>
-                                    <input type="email" id="contact-email" name="email" required>
-                                </div>
-                                <div class="form-group">
-                                    <label for="contact-phone">Phone <span class="required">*</span></label>
-                                    <input type="tel" id="contact-phone" name="phone" required>
+                                <div class="form-row-2">
+                                    <div class="form-group">
+                                        <label for="contact-email">Email <span class="required">*</span></label>
+                                        <input type="email" id="contact-email" name="email" placeholder="you@example.com" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="contact-phone">Phone <span class="required">*</span></label>
+                                        <input type="tel" id="contact-phone" name="phone" placeholder="(301) 555-0199" required>
+                                    </div>
                                 </div>
                                 <div class="form-group">
                                     <label for="special-requests">Special Requests</label>
-                                    <textarea id="special-requests" name="special-requests"></textarea>
+                                    <textarea id="special-requests" name="special-requests" placeholder="Color preferences, setup notes, or additional items..."></textarea>
                                 </div>
                                 <input type="hidden" name="_subject" value="New Booking Request from Website">
                                 <input type="text" name="_gotcha" style="display:none">
                                 <div id="booking-success-message" class="success-message" style="display:none;">
                                     <i class="fas fa-check-circle"></i>
-                                    <p>Thank you for your booking request! Your booking has been submitted. We will call and email you shortly to confirm your booking details.</p>
+                                    <p>Thank you for your booking request! We will call and email you shortly to confirm your details.</p>
                                 </div>
                                 <div class="form-buttons">
-                                    <button type="button" class="btn btn-secondary prev-step">Back</button>
-                                    <button type="submit" class="btn btn-primary">Submit Booking</button>
+                                    <button type="button" class="btn btn-secondary prev-step"><i class="fas fa-arrow-left"></i> Back</button>
+                                    <button type="submit" class="btn btn-primary">Submit Booking Request</button>
                                 </div>
                             </div>
                         </form>
-                        <div class="booking-summary">
-                            <h3>Booking Summary</h3>
-                            <div id="summary-content">
-                                <p>Please select your dates and details to see a summary of your booking.</p>
-                            </div>
-                        </div>
                     </div>
+
+                    <aside class="booking-summary">
+                        <h3>Booking Summary</h3>
+                        <div id="summary-content">
+                            <p class="booking-summary-empty">Select your event date, rental item, and quantity to preview your estimated total here.</p>
+                        </div>
+                        <div class="booking-summary-tip">
+                            <i class="fas fa-info-circle"></i>
+                            <span>Want to reserve multiple items online right now? Add them to your cart in <strong>Rental Collections</strong> above and check out directly.</span>
+                        </div>
+                    </aside>
                 </div>
             </div>
         </section>
@@ -275,50 +336,53 @@
         <!-- FAQ Section -->
         <section id="faq" class="faq">
             <div class="container">
-                <h2 class="section-title">Frequently Asked Questions</h2>
-                <div class="decorative-line"></div>
+                <div class="section-header">
+                    <span class="section-eyebrow">Helpful Answers</span>
+                    <h2 class="section-title">Frequently Asked Questions</h2>
+                    <div class="decorative-line"></div>
+                </div>
                 <div class="faq-container">
                     <div class="faq-item">
-                        <div class="faq-question">
+                        <button type="button" class="faq-question" aria-expanded="false">
                             <h3>What is included in the chair rental?</h3>
                             <span class="faq-toggle"><i class="fas fa-plus"></i></span>
-                        </div>
+                        </button>
                         <div class="faq-answer">
-                            <p>Our chair rentals include delivery, setup, and pickup. Depending on your package, chair covers, and custom arrangement may also be included.</p>
+                            <p>Our chair rentals include delivery, setup, and pickup options. Depending on your package, chair covers and custom arrangements can also be included.</p>
                         </div>
                     </div>
                     <div class="faq-item">
-                        <div class="faq-question">
+                        <button type="button" class="faq-question" aria-expanded="false">
                             <h3>How far in advance should I book?</h3>
                             <span class="faq-toggle"><i class="fas fa-plus"></i></span>
-                        </div>
+                        </button>
                         <div class="faq-answer">
-                            <p>We recommend booking at least 1-2 months in advance for peak wedding season (May-October). For other times, 1 months is usually sufficient.</p>
+                            <p>We recommend booking at least 1–2 months in advance for peak wedding season (May–October). For other times of year, 1 month is usually sufficient.</p>
                         </div>
                     </div>
                     <div class="faq-item">
-                        <div class="faq-question">
+                        <button type="button" class="faq-question" aria-expanded="false">
                             <h3>What is your cancellation policy?</h3>
                             <span class="faq-toggle"><i class="fas fa-plus"></i></span>
-                        </div>
+                        </button>
                         <div class="faq-answer">
-                            <p>Cancellations made 15+ days before your event receive a full refund. Cancellations within 10-15 days receive a 50% refund. Cancellations less than 10 days before the event are non-refundable.</p>
+                            <p>Cancellations made 15+ days before your event receive a full refund. Cancellations within 10–15 days receive a 50% refund. Cancellations less than 10 days before the event are non-refundable.</p>
                         </div>
                     </div>
                     <div class="faq-item">
-                        <div class="faq-question">
-                            <h3>Can I make changes to my order??</h3>
+                        <button type="button" class="faq-question" aria-expanded="false">
+                            <h3>Can I make changes to my order?</h3>
                             <span class="faq-toggle"><i class="fas fa-plus"></i></span>
-                        </div>
+                        </button>
                         <div class="faq-answer">
-                            <p>Yes,give us a call and we'll be happy to make the edits on our end.</p>
+                            <p>Yes — give us a call at 301-503-0261 and we will be happy to update your order on our end.</p>
                         </div>
                     </div>
                     <div class="faq-item">
-                        <div class="faq-question">
+                        <button type="button" class="faq-question" aria-expanded="false">
                             <h3>What is your service area?</h3>
                             <span class="faq-toggle"><i class="fas fa-plus"></i></span>
-                        </div>
+                        </button>
                         <div class="faq-answer">
                             <p>We cover events across Maryland, Washington, D.C., and Virginia.</p>
                         </div>
@@ -330,69 +394,78 @@
         <!-- Contact Section -->
         <section id="contact" class="contact">
             <div class="container">
-                <h2 class="section-title">Contact Us</h2>
-                <div class="decorative-line"></div>
+                <div class="section-header">
+                    <span class="section-eyebrow">Get In Touch</span>
+                    <h2 class="section-title">Contact Us</h2>
+                    <p class="section-subtitle">Have a question about availability, tent sizing, or custom setups? Reach out anytime.</p>
+                    <div class="decorative-line"></div>
+                </div>
                 <div class="contact-container">
                     <div class="contact-info">
                         <div class="contact-item">
-                            <i class="fas fa-map-marker-alt"></i>
+                            <div class="contact-item-icon"><i class="fas fa-map-marker-alt"></i></div>
                             <div>
                                 <h3>Our Location</h3>
-                                <p>Silver Spring, MD</p>
+                                <p>Silver Spring, MD (Serving the DMV)</p>
                             </div>
                         </div>
                         <div class="contact-item">
-                            <i class="fas fa-phone-alt"></i>
+                            <div class="contact-item-icon"><i class="fas fa-phone-alt"></i></div>
                             <div>
                                 <h3>Phone</h3>
-                                <p>301-503-0261</p>
+                                <a href="tel:+13015030261">301-503-0261</a>
                             </div>
                         </div>
                         <div class="contact-item">
-                            <i class="fas fa-envelope"></i>
+                            <div class="contact-item-icon"><i class="fas fa-envelope"></i></div>
                             <div>
                                 <h3>Email</h3>
-                                <p>Yalemeventrentals@gmail.com</p>
+                                <a href="mailto:Yalemeventrentals@gmail.com">Yalemeventrentals@gmail.com</a>
                             </div>
                         </div>
                         <div class="contact-item">
-                            <i class="fas fa-clock"></i>
+                            <div class="contact-item-icon"><i class="fas fa-clock"></i></div>
                             <div>
                                 <h3>Hours</h3>
                                 <p>Open 24/7</p>
                             </div>
                         </div>
                         <div class="social-links">
-                            <a href="#" class="social-link"><i class="fab fa-facebook-f"></i></a>
-                            <a href="#" class="social-link"><i class="fab fa-instagram"></i></a>
-                            <a href="#" class="social-link"><i class="fab fa-pinterest-p"></i></a>
+                            <a href="#" class="social-link" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+                            <a href="#" class="social-link" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+                            <a href="#" class="social-link" aria-label="Pinterest"><i class="fab fa-pinterest-p"></i></a>
                         </div>
                     </div>
+
                     <div class="contact-form-container">
                         <form id="contact-form" class="contact-form" action="https://formspree.io/f/myzepqby" method="POST">
-                            <div class="form-group">
-                                <label for="name">Your Name <span class="required">*</span></label>
-                                <input type="text" id="name" name="name" required>
-                                <span class="error-message"></span>
+                            <div class="form-row-2">
+                                <div class="form-group">
+                                    <label for="name">Your Name <span class="required">*</span></label>
+                                    <input type="text" id="name" name="name" placeholder="Full name" required>
+                                    <span class="error-message"></span>
+                                </div>
+                                <div class="form-group">
+                                    <label for="email">Email Address <span class="required">*</span></label>
+                                    <input type="email" id="email" name="email" placeholder="you@example.com" required>
+                                    <span class="error-message"></span>
+                                </div>
                             </div>
-                            <div class="form-group">
-                                <label for="email">Email Address <span class="required">*</span></label>
-                                <input type="email" id="email" name="email" required>
-                                <span class="error-message"></span>
-                            </div>
-                            <div class="form-group">
-                                <label for="phone">Phone Number <span class="required">*</span></label>
-                                <input type="tel" id="phone" name="phone" required>
-                                <span class="error-message"></span>
-                            </div>
-                            <div class="form-group">
-                                <label for="event-date">Event Date <span class="required">*</span></label>
-                                <input type="date" id="event-date" name="event-date" required>
-                                <span class="error-message"></span>
+                            <div class="form-row-2">
+                                <div class="form-group">
+                                    <label for="phone">Phone Number <span class="required">*</span></label>
+                                    <input type="tel" id="phone" name="phone" placeholder="(301) 555-0199" required>
+                                    <span class="error-message"></span>
+                                </div>
+                                <div class="form-group">
+                                    <label for="contact-event-date">Event Date <span class="required">*</span></label>
+                                    <input type="date" id="contact-event-date" name="event-date" required>
+                                    <span class="error-message"></span>
+                                </div>
                             </div>
                             <div class="form-group">
                                 <label for="event-location">Event Location</label>
-                                <input type="text" id="event-location" name="event-location">
+                                <input type="text" id="event-location" name="event-location" placeholder="City, venue, or neighborhood">
                                 <span class="error-message"></span>
                             </div>
                             <div class="form-group">
@@ -408,40 +481,40 @@
                                     </div>
                                     <div class="checkbox-item">
                                         <input type="checkbox" id="tents-10x20" name="rental-items" value="10x20 Tent">
-                                        <label for="tents-10x20">10x20 Tent</label>
+                                        <label for="tents-10x20">10×20 Tent</label>
                                     </div>
                                     <div class="checkbox-item">
                                         <input type="checkbox" id="tents-10x30" name="rental-items" value="10x30 Tent">
-                                        <label for="tents-10x30">10x30 Tent</label>
+                                        <label for="tents-10x30">10×30 Tent</label>
                                     </div>
                                     <div class="checkbox-item">
                                         <input type="checkbox" id="tents-20x40" name="rental-items" value="20x40 Large Tent">
-                                        <label for="tents-20x40">20x40 Large Tent</label>
+                                        <label for="tents-20x40">20×40 Large Tent</label>
                                     </div>
                                     <div class="checkbox-item">
                                         <input type="checkbox" id="arc-set" name="rental-items" value="Two-piece arc set">
-                                        <label for="arc-set">Two-piece arc set</label>
+                                        <label for="arc-set">Two-Piece Arc Set</label>
                                     </div>
                                 </div>
                             </div>
                             <div class="form-group quantity-group" id="chairs-quantity-group" style="display:none;">
                                 <label for="chairs-quantity">Number of Chairs</label>
-                                <input type="number" id="chairs-quantity" name="chairs-quantity" min="1" value="1">
+                                <input type="number" id="chairs-quantity" name="chairs-quantity" min="1" value="10">
                             </div>
                             <div class="form-group quantity-group" id="tables-quantity-group" style="display:none;">
                                 <label for="tables-quantity">Number of Tables</label>
                                 <input type="number" id="tables-quantity" name="tables-quantity" min="1" value="1">
                             </div>
                             <div class="form-group quantity-group" id="tents-10x20-quantity-group" style="display:none;">
-                                <label for="tents-10x20-quantity">Number of 10x20 Tents</label>
+                                <label for="tents-10x20-quantity">Number of 10×20 Tents</label>
                                 <input type="number" id="tents-10x20-quantity" name="tents-10x20-quantity" min="1" value="1">
                             </div>
                             <div class="form-group quantity-group" id="tents-10x30-quantity-group" style="display:none;">
-                                <label for="tents-10x30-quantity">Number of 10x30 Tents</label>
+                                <label for="tents-10x30-quantity">Number of 10×30 Tents</label>
                                 <input type="number" id="tents-10x30-quantity" name="tents-10x30-quantity" min="1" value="1">
                             </div>
                             <div class="form-group quantity-group" id="tents-20x40-quantity-group" style="display:none;">
-                                <label for="tents-20x40-quantity">Number of 20x40 Tents</label>
+                                <label for="tents-20x40-quantity">Number of 20×40 Tents</label>
                                 <input type="number" id="tents-20x40-quantity" name="tents-20x40-quantity" min="1" value="1">
                             </div>
                             <div class="form-group quantity-group" id="arc-set-quantity-group" style="display:none;">
@@ -450,15 +523,15 @@
                             </div>
                             <div class="form-group">
                                 <label for="message">Additional Comments or Special Requests</label>
-                                <textarea id="message" name="message"></textarea>
+                                <textarea id="message" name="message" placeholder="Tell us about your event..."></textarea>
                             </div>
                             <input type="hidden" name="_subject" value="New Rental Booking Request">
                             <input type="text" name="_gotcha" style="display:none">
                             <div id="form-success-message" class="success-message" style="display:none;">
                                 <i class="fas fa-check-circle"></i>
-                                <p>Thank you for your booking request! Your request has been submitted. We will call and email you shortly to confirm your details.</p>
+                                <p>Thank you for your booking request! We will call and email you shortly to confirm your details.</p>
                             </div>
-                            <button type="submit" class="btn btn-primary">Request Booking</button>
+                            <button type="submit" class="btn btn-primary">Send Request</button>
                         </form>
                     </div>
                 </div>
@@ -471,59 +544,58 @@
             <div class="footer-content">
                 <div class="footer-logo">
                     <h2>Yalem Event Rentals</h2>
-                    <p>Premium chair rentals for your special events</p>
+                    <p>Premium chairs, tables, tents, and decor for unforgettable events across the DMV.</p>
                 </div>
                 <div class="footer-links">
                     <div class="footer-column">
                         <h3>Quick Links</h3>
                         <ul>
                             <li><a href="#home">Home</a></li>
-                            <li><a href="#services">Services</a></li>
-                            <li><a href="#gallery">Gallery</a></li>
-                            <li><a href="#pricing">Pricing</a></li>
+                            <li><a href="#services">Services &amp; Pricing</a></li>
+                            <li><a href="#gallery">Collections</a></li>
+                            <li><a href="#booking">Book Now</a></li>
                         </ul>
                     </div>
                     <div class="footer-column">
                         <h3>Information</h3>
                         <ul>
                             <li><a href="#faq">FAQ</a></li>
-                            <li><a href="#">Terms & Conditions</a></li>
-                            <li><a href="#">Privacy Policy</a></li>
+                            <li><a href="checkout.html">Cart &amp; Checkout</a></li>
                             <li><a href="#contact">Contact Us</a></li>
                         </ul>
                     </div>
                     <div class="footer-column">
                         <h3>Follow Us</h3>
                         <div class="social-links">
-                            <a href="#" class="social-link"><i class="fab fa-facebook-f"></i></a>
-                            <a href="#" class="social-link"><i class="fab fa-instagram"></i></a>
-                            <a href="#" class="social-link"><i class="fab fa-pinterest-p"></i></a>
-                            <a href="#" class="social-link"><i class="fab fa-linkedin-in"></i></a>
+                            <a href="#" class="social-link" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+                            <a href="#" class="social-link" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+                            <a href="#" class="social-link" aria-label="Pinterest"><i class="fab fa-pinterest-p"></i></a>
+                            <a href="#" class="social-link" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
                         </div>
                     </div>
                 </div>
             </div>
             <div class="footer-bottom">
-                <p>&copy; 2023 Yalem Seating. All rights reserved.</p>
+                <p>&copy; 2026 Yalem Event Rentals. All rights reserved.</p>
             </div>
         </div>
     </footer>
 
     <!-- Lightbox for Gallery -->
-    <div class="lightbox" id="gallery-lightbox">
+    <div class="lightbox" id="gallery-lightbox" role="dialog" aria-modal="true" aria-label="Product image preview">
         <div class="lightbox-content">
-            <span class="close-lightbox">&times;</span>
+            <button type="button" class="close-lightbox" aria-label="Close preview">&times;</button>
             <img src="" alt="" id="lightbox-image">
             <div class="lightbox-caption"></div>
-            <button class="lightbox-prev"><i class="fas fa-chevron-left"></i></button>
-            <button class="lightbox-next"><i class="fas fa-chevron-right"></i></button>
+            <button type="button" class="lightbox-prev" aria-label="Previous image"><i class="fas fa-chevron-left"></i></button>
+            <button type="button" class="lightbox-next" aria-label="Next image"><i class="fas fa-chevron-right"></i></button>
         </div>
     </div>
 
-    <!-- Review Link -->
-    <a href="https://g.page/r/CVKeJppgnsSMEAE/review" 
-       class="review-link" 
-       target="_blank" 
+    <!-- Google Review Link -->
+    <a href="https://g.page/r/CVKeJppgnsSMEAE/review"
+       class="review-link"
+       target="_blank"
        rel="noopener noreferrer"
        aria-label="Leave us a review on Google">
         <i class="fas fa-star"></i>
@@ -536,42 +608,23 @@
     <script src="js/main.js"></script>
     <script src="js/calendar.js"></script>
     <script>
-        // Ensure review link is always visible + update cart badge
         document.addEventListener('DOMContentLoaded', function() {
-            var reviewLink = document.querySelector('.review-link');
-            if (reviewLink) {
-                reviewLink.style.zIndex = '9999';
-                reviewLink.style.position = 'fixed';
-                reviewLink.style.display = 'flex';
-                reviewLink.style.visibility = 'visible';
-                reviewLink.style.opacity = '1';
-                reviewLink.style.pointerEvents = 'auto';
-            }
             updateCartBadge();
         });
+
+        function filterGallery(category) {
+            const filterBtn = document.querySelector(`.filter-btn[data-filter="${category}"]`);
+            if (filterBtn) {
+                filterBtn.click();
+            }
+            const gallerySection = document.getElementById('gallery');
+            if (gallerySection) {
+                window.scrollTo({
+                    top: gallerySection.offsetTop - 76,
+                    behavior: 'smooth'
+                });
+            }
+        }
     </script>
-    <script>
-  function filterGallery(category) {
-    // Trigger the filter button click for the specified category
-    const filterBtn = document.querySelector(`.filter-btn[data-filter="${category}"]`);
-    if (filterBtn) {
-      filterBtn.click();
-    }
-    
-    // Get the target element to scroll to
-    const targetId = `#gallery-${category}`;
-    const targetElement = document.querySelector(targetId);
-    
-    // Smooth scroll to the target element with offset for header
-    if (targetElement) {
-      setTimeout(() => {
-        window.scrollTo({
-          top: targetElement.offsetTop - 100, // Adjust for header height
-          behavior: 'smooth'
-        });
-      }, 100); // Short delay to allow filter to complete
-    }
-  }
-</script>
 </body>
-</html> 
+</html>

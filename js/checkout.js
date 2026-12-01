@@ -28,14 +28,23 @@ document.addEventListener("DOMContentLoaded", function () {
     }
   }
 
-  // Set min date to today
+  // Set min date to today and load live booked dates
   var dateInput = document.getElementById("event-date");
+  if (window.YalemBookedDates) {
+    window.YalemBookedDates.load();
+  }
   if (dateInput) {
     var today = new Date();
     var yyyy = today.getFullYear();
     var mm = String(today.getMonth() + 1).padStart(2, "0");
     var dd = String(today.getDate()).padStart(2, "0");
     dateInput.setAttribute("min", yyyy + "-" + mm + "-" + dd);
+    dateInput.addEventListener("change", function () {
+      if (window.YalemBookedDates && window.YalemBookedDates.isBooked(dateInput.value)) {
+        showFieldError(dateInput, "This date is already booked. Please choose another available date.");
+      }
+      updatePayButtonState();
+    });
   }
 });
 
@@ -193,10 +202,14 @@ function updatePayButtonState() {
   var email = document.getElementById("customer-email");
   var date = document.getElementById("event-date");
 
+  var dateBooked =
+    date && date.value && window.YalemBookedDates && window.YalemBookedDates.isBooked(date.value);
+
   var formValid =
     name && name.value.trim() !== "" &&
     email && email.value.trim() !== "" &&
-    date && date.value !== "";
+    date && date.value !== "" &&
+    !dateBooked;
 
   payBtn.disabled = cartEmpty || !formValid;
 }
@@ -282,6 +295,9 @@ function validateCheckoutForm() {
   var date = document.getElementById("event-date");
   if (!date.value) {
     showFieldError(date, "Please select your event date");
+    valid = false;
+  } else if (window.YalemBookedDates && window.YalemBookedDates.isBooked(date.value)) {
+    showFieldError(date, "This date is already booked. Please choose another available date.");
     valid = false;
   }
 
