@@ -52,9 +52,10 @@ document.addEventListener('DOMContentLoaded', function() {
                     [startDate, endDate] = [endDate, startDate];
                 }
                 
-                // Format dates for display
-                const formattedStartDate = formatDate(startDate);
-                const formattedEndDate = formatDate(endDate);
+                // Format dates as YYYY-MM-DD for <input type="date">
+                const toISO = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+                const formattedStartDate = toISO(startDate);
+                const formattedEndDate = toISO(endDate);
                 
                 // Update the input fields
                 document.getElementById("start-date").value = formattedStartDate;
@@ -262,44 +263,80 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
-    // Update submitForm function
+    // Submit booking to Formspree so confirmation is emailed to Yalemeventrentals@gmail.com
     function submitForm() {
         const submitButton = bookingForm.querySelector("button[type='submit']");
         submitButton.classList.add("loading");
-        
-        // Simulate API call with timeout
-        setTimeout(function() {
-            // Generate a random booking reference
-            const bookingReference = generateBookingReference();
-            
-            // Prepare confirmation details
+        submitButton.disabled = true;
+
+        const bookingReference = generateBookingReference();
+        const chairStyle = document.getElementById("chair-style");
+        const chairStyleText = chairStyle.options[chairStyle.selectedIndex].text.split(" (")[0];
+        const startDateVal = document.getElementById("start-date").value;
+        const endDateVal = document.getElementById("end-date").value;
+        const emailVal = document.getElementById("email").value.trim();
+
+        const payload = {
+            _subject: `New Chair Booking (${bookingReference}) — ${document.getElementById("fullname").value.trim()}`,
+            _replyto: emailVal,
+            bookingReference: bookingReference,
+            name: document.getElementById("fullname").value.trim(),
+            email: emailVal,
+            phone: phoneInput.getNumber(),
+            eventType: document.getElementById("event-type").options[document.getElementById("event-type").selectedIndex].text,
+            startDate: startDateVal,
+            endDate: endDateVal,
+            totalDays: document.getElementById("summary-days").textContent,
+            chairStyle: chairStyleText,
+            quantity: document.getElementById("chair-quantity").value,
+            venueAddress: document.getElementById("venue-address").value.trim(),
+            specialRequirements: document.getElementById("special-requirements").value.trim(),
+            estimatedTotal: document.getElementById("summary-total").textContent
+        };
+
+        fetch("https://formspree.io/f/myzepqby", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+            },
+            body: JSON.stringify(payload)
+        })
+        .then(async function(response) {
+            const data = await response.json().catch(function() { return {}; });
+            if (!response.ok) {
+                const msg = (data.errors && data.errors.map(function(err) { return err.message; }).join(", ")) || data.error || "Booking submission failed";
+                throw new Error(msg);
+            }
+
+            if (window.YalemBookedDates && startDateVal) {
+                window.YalemBookedDates.addLocal(startDateVal);
+            }
+
             prepareConfirmation(bookingReference);
-            
-            // Show confirmation modal
             document.getElementById("confirmation-modal").classList.add("active");
-            
-            // Reset form
+
             bookingForm.reset();
-            
-            // Reset summary
             document.getElementById("summary-dates").textContent = "Please select dates";
             document.getElementById("summary-days").textContent = "0";
             document.getElementById("summary-chair-type").textContent = "Not selected";
             document.getElementById("summary-quantity").textContent = "0";
             document.getElementById("summary-price").textContent = "$0.00";
             document.getElementById("summary-total").textContent = "$0.00";
-            
-            // Reset flatpickr
             datePicker.clear();
-            
-            // Reset button state
-            submitButton.classList.remove("loading");
-            
-            // Scroll to top on mobile
+
             if (window.innerWidth < 768) {
                 scrollToTop();
             }
-        }, 2000);
+        })
+        .catch(function(error) {
+            console.error("Booking submission error:", error);
+            alert("Could not submit your booking: " + error.message + "\n\nPlease call us at 301-503-0261 or email Yalemeventrentals@gmail.com.");
+        })
+        .finally(function() {
+            submitButton.classList.remove("loading");
+            submitButton.disabled = false;
+        });
     }
 
     function generateBookingReference() {

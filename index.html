@@ -193,7 +193,7 @@
                             </div>
                         </div>
 
-                        <form id="booking-form" class="booking-form" action="https://formspree.io/f/myzepqby" method="POST">
+                        <form id="booking-form" class="booking-form" action="https://formspree.io/f/myzepqby" method="POST" novalidate>
                             <div class="form-step active" data-step="1">
                                 <h3>Event Details</h3>
                                 <div class="calendar-container">
@@ -306,7 +306,7 @@
                                     <textarea id="special-requests" name="special-requests" placeholder="Color preferences, setup notes, or additional items..."></textarea>
                                 </div>
                                 <input type="hidden" name="_subject" value="New Booking Request from Website">
-                                <input type="text" name="_gotcha" style="display:none">
+                                <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none">
                                 <div id="booking-success-message" class="success-message" style="display:none;">
                                     <i class="fas fa-check-circle"></i>
                                     <p>Thank you for your booking request! We will call and email you shortly to confirm your details.</p>
@@ -526,7 +526,7 @@
                                 <textarea id="message" name="message" placeholder="Tell us about your event..."></textarea>
                             </div>
                             <input type="hidden" name="_subject" value="New Rental Booking Request">
-                            <input type="text" name="_gotcha" style="display:none">
+                            <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none">
                             <div id="form-success-message" class="success-message" style="display:none;">
                                 <i class="fas fa-check-circle"></i>
                                 <p>Thank you for your booking request! We will call and email you shortly to confirm your details.</p>

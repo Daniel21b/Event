@@ -428,19 +428,28 @@ function initBookingForm() {
 
     bookingForm.addEventListener('submit', function(e) {
         e.preventDefault();
-        if (!validateStep(3)) return;
+        if (!validateStep(1) || !validateStep(2) || !validateStep(3)) {
+            if (!validateStep(1)) setActiveStep(1);
+            else if (!validateStep(2)) setActiveStep(2);
+            return;
+        }
 
         const formData = new FormData(bookingForm);
         const setupTime = setupTimeInput ? setupTimeInput.value : '';
         const breakdownTime = breakdownTimeInput ? breakdownTimeInput.value : '';
 
-        formData.delete('setup-time');
-        formData.delete('breakdown-time');
-        formData.append('setup-time', formatTime12Hour(setupTime) + ' (Original: ' + setupTime + ')');
-        formData.append('breakdown-time', formatTime12Hour(breakdownTime) + ' (Original: ' + breakdownTime + ')');
+        const payload = {};
+        formData.forEach((value, key) => {
+            if (key === '_gotcha' && !value) return;
+            payload[key] = value;
+        });
 
+        payload['setup-time'] = formatTime12Hour(setupTime) + ' (Original: ' + setupTime + ')';
+        payload['breakdown-time'] = formatTime12Hour(breakdownTime) + ' (Original: ' + breakdownTime + ')';
+        payload['_replyto'] = payload.email || '';
+        payload['_subject'] = `New Booking Request — ${payload['event-date'] || 'Website'} (${payload.name || 'Customer'})`;
         if (summaryContent) {
-            formData.append('booking-summary', summaryContent.innerText);
+            payload['booking-summary'] = summaryContent.innerText;
         }
 
         const submitButton = bookingForm.querySelector('button[type="submit"]');
@@ -450,11 +459,18 @@ function initBookingForm() {
 
         fetch(bookingForm.getAttribute('action'), {
             method: 'POST',
-            body: formData,
-            headers: { 'Accept': 'application/json' }
+            body: JSON.stringify(payload),
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json'
+            }
         })
-        .then(response => {
-            if (!response.ok) throw new Error('Form submission failed');
+        .then(async response => {
+            const data = await response.json().catch(() => ({}));
+            if (!response.ok) {
+                const msg = (data.errors && data.errors.map(err => err.message).join(', ')) || data.error || 'Form submission failed';
+                throw new Error(msg);
+            }
             if (eventDateInput && eventDateInput.value && window.YalemBookedDates) {
                 window.YalemBookedDates.addLocal(eventDateInput.value);
             }
@@ -488,8 +504,8 @@ function initBookingForm() {
             }
         })
         .catch(error => {
-            console.error('Error:', error);
-            alert('There was a problem submitting your form. Please try again later.');
+            console.error('Booking submission error:', error);
+            alert('Could not send your booking request: ' + error.message + '\n\nPlease call us at 301-503-0261 or email Yalemeventrentals@gmail.com.');
         })
         .finally(() => {
             submitButton.textContent = originalText;
@@ -647,15 +663,42 @@ function initContactForm() {
         if (contactForm.getAttribute('action').includes('formspree.io')) {
             e.preventDefault();
             const formData = new FormData(contactForm);
+            const payload = {};
+            const selectedItems = [];
+            formData.forEach((value, key) => {
+                if (key === '_gotcha' && !value) return;
+                if (key === 'rental-items') {
+                    selectedItems.push(value);
+                } else {
+                    payload[key] = value;
+                }
+            });
+            if (selectedItems.length > 0) {
+                payload['rental-items'] = selectedItems.join(', ');
+            }
+            payload['_replyto'] = payload.email || '';
+
+            const submitButton = contactForm.querySelector('button[type="submit"]');
+            const originalText = submitButton ? submitButton.textContent : '';
+            if (submitButton) {
+                submitButton.textContent = 'Sending...';
+                submitButton.disabled = true;
+            }
 
             fetch(contactForm.getAttribute('action'), {
                 method: 'POST',
-                body: formData,
-                headers: { 'Accept': 'application/json' }
+                body: JSON.stringify(payload),
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json'
+                }
             })
-            .then(response => {
-                if (!response.ok) throw new Error('Form submission failed');
-                const submitButton = contactForm.querySelector('button[type="submit"]');
+            .then(async response => {
+                const data = await response.json().catch(() => ({}));
+                if (!response.ok) {
+                    const msg = (data.errors && data.errors.map(err => err.message).join(', ')) || data.error || 'Form submission failed';
+                    throw new Error(msg);
+                }
                 if (submitButton) submitButton.style.display = 'none';
 
                 const successMessage = document.getElementById('form-success-message');
@@ -684,8 +727,14 @@ function initContactForm() {
                 }
             })
             .catch(error => {
-                console.error('Error:', error);
-                alert('There was a problem submitting your form. Please try again later.');
+                console.error('Contact form error:', error);
+                alert('Could not send your request: ' + error.message + '\n\nPlease call us at 301-503-0261 or email Yalemeventrentals@gmail.com.');
+            })
+            .finally(() => {
+                if (submitButton) {
+                    submitButton.textContent = originalText;
+                    submitButton.disabled = false;
+                }
             });
         }
     });
